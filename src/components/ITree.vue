@@ -133,7 +133,7 @@ export default {
             // let nodeId = zNodes.length ? zNodes[0].id : "";
             $.fn.zTree.init($("#treeDemo"), setting, zNodes);
             var zTree = $.fn.zTree.getZTreeObj("treeDemo");
-            zTree.expandAll(true);
+            _this.expandFirstLevel(zTree);
 
             if (zNodes[0] && zNodes[0].linkurl) {
               document.querySelector("#ksiframe").src = IDM.url.getWebPath(zNodes[0].linkurl) ;
@@ -144,6 +144,15 @@ export default {
         })
         .catch(function (error) {
         });
+    },
+    // 默认只展开第一层（根节点），其子节点保持收起
+    expandFirstLevel(zTree) {
+      if (!zTree) return;
+      var rootNodes = zTree.getNodes() || [];
+      rootNodes.forEach(function (node) {
+        // expandFlag: 展开当前节点; sonSign: 不级联展开子节点
+        zTree.expandNode(node, true, false, false);
+      });
     },
     staticData() {
       let _this = this;
@@ -1015,7 +1024,7 @@ export default {
         // let nodeId = zNodes.length ? zNodes[0].id : "";
         $.fn.zTree.init($("#treeDemo"), setting, zNodes);
         var zTree = $.fn.zTree.getZTreeObj("treeDemo");
-        zTree.expandAll(true);
+        _this.expandFirstLevel(zTree);
 
         if (zNodes[0] && zNodes[0].linkurl) {
           document.querySelector("#ksiframe").src = IDM.url.getWebPath(zNodes[0].linkurl);
