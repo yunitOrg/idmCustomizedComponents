@@ -90,41 +90,29 @@
               </tr>
             </thead>
             <tbody>
-              <template v-for="item in tableData">
-                <tr :key="item.secondLevelIndicator">
-                  <td :rowspan="item.threeLevelDetails.length + 1">
-                    {{ item.secondLevelIndicator }}
-                  </td>
-                  <td :rowspan="item.threeLevelDetails.length + 1">
-                    {{ item.index }}
-                  </td>
-                  <td style="display: none"></td>
-                  <td style="display: none"></td>
-                  <td style="display: none"></td>
-                  <td style="display: none"></td>
-                  <td style="display: none"></td>
-                  <td style="display: none"></td>
-                </tr>
-                <tr
-                  v-for="sitem in item.threeLevelDetails"
-                  :key="sitem.threeLevelDetailName"
+              <tr v-for="(row, ri) in serialRows" :key="ri">
+                <td
+                  v-if="row.isFirst"
+                  :rowspan="row.group.threeLevelDetails.length"
                 >
-                  <td>{{ sitem.threeLevelDetailName }}</td>
-                  <td>
-                    <span class="num">{{ sitem.initialBudgetAmount }}</span>
-                  </td>
-                  <td>
-                    <span class="num">{{ sitem.adjustedBudgetAmount }}</span>
-                  </td>
-                  <td>
-                    <span class="num cursor" @click="goDetails(sitem)">{{
-                      sitem.actualUsageAmount
-                    }}</span>
-                  </td>
-                  <td>{{ sitem.executionRate }}</td>
-                  <td>{{ sitem.responsiblePersonnelText }}</td>
-                </tr>
-              </template>
+                  {{ row.group.secondLevelIndicator }}
+                </td>
+                <td>{{ row.seq }}</td>
+                <td>{{ row.detail.threeLevelDetailName }}</td>
+                <td>
+                  <span class="num">{{ row.detail.initialBudgetAmount }}</span>
+                </td>
+                <td>
+                  <span class="num">{{ row.detail.adjustedBudgetAmount }}</span>
+                </td>
+                <td>
+                  <span class="num cursor" @click="goDetails(row.detail)">{{
+                    row.detail.actualUsageAmount
+                  }}</span>
+                </td>
+                <td>{{ row.detail.executionRate }}</td>
+                <td>{{ row.detail.responsiblePersonnelText }}</td>
+              </tr>
               <tr>
                 <td class="text-left" colspan="3">小计</td>
                 <td>{{ total.initialBudgetAmount }}</td>
@@ -173,6 +161,20 @@ export default {
   },
   watch: {},
   props: {},
+  computed: {
+    // 把分组数据拍平成明细行，序号跨分组连续自增
+    serialRows() {
+      let seq = 0;
+      const rows = [];
+      this.tableData.forEach((group) => {
+        group.threeLevelDetails.forEach((detail, si) => {
+          seq += 1;
+          rows.push({ group, detail, seq, isFirst: si === 0 });
+        });
+      });
+      return rows;
+    },
+  },
   created() {
     this.moduleObject = this.$root.moduleObject;
     this.convertAttrToStyleObject();
@@ -298,7 +300,8 @@ export default {
       this.total.initialBudgetAmount = initialBudgetAmount.toFixed(2);
       this.total.actualUsageAmount = actualUsageAmount.toFixed(2);
       this.total.adjustedBudgetAmount = adjustedBudgetAmount.toFixed(2);
-      this.total.executionRate = executionRate.toFixed(2) + "%";
+      //this.total.executionRate = executionRate.toFixed(2) + "%";
+      this.total.executionRate = (this.total.actualUsageAmount / this.total.adjustedBudgetAmount * 100).toFixed(2) + "%";
     },
     changeTableWidth() {
       $(".table-header").width($(".table-body table").width());
@@ -649,6 +652,9 @@ export default {
       }
     }
   }
+}
+:root.pace{
+    display:none!important;
 }
 </style>
 
