@@ -90,6 +90,12 @@
             </div>
           </div>
           <div v-if="status == '1' && ifEdit != '-1'" class="right">
+            <template v-if="propData.showBatchAssignment && userInfo.userid == '200918165719Q6u7xoPXWoTvfuu1HAl'">
+              <a-button @click="makeScoreByLastMonthMultiple" type="primary" style="margin-right: 10px;">
+                批量按上月赋分
+              </a-button>
+            </template>
+            
             <a-button @click="makeScoreByLastMonth" type="primary" style="margin-right: 10px;">按上月得分进行赋分</a-button>
             <a-button @click="handleSave" type="primary" :loading="saveLoading">保存</a-button>
           </div>
@@ -402,6 +408,8 @@ export default {
       attendanceDeductionNumber: "",
       attendanceDeductionNumberActual: "",
       ifEdit: '', // 1允许编辑，-1不允许编辑。需要叠加status进行判断，status=1 && ifEdit=1时，允许编辑，其他情况不允许编辑
+      // 用户信息
+      userInfo: {},
     }
   },
   computed: {
@@ -436,11 +444,20 @@ export default {
       this.currentUserId = IDM.url.queryString('userId');
       this.getUserData()
     }
+    this.userInfo = IDM.user.getCurrentUserInfo()
   },
   mounted () {
     
   },
   methods: {
+    makeScoreByLastMonthMultiple() {
+      if(this.propData.clickBatchAssignmentFunction?.length){
+        IDM.invokeCustomFunctions.apply(this,[this.propData.clickBatchAssignmentFunction,{
+          _this: this,
+          deptAssessmentId: this.deptAssessmentId,
+        }])
+      }
+    },
     makeScoreByLastMonth() {
       console.log('makeScoreByLastMonth', this.tableListData)
       const that = this

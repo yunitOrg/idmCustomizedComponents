@@ -116,6 +116,25 @@
             ]
           },
           {
+            "type": "radio",
+            "styleType": "radio",
+            "layoutType": "inline",
+            "text": "批量赋分",
+            "desc":"慎重开启，开启后会显示批量赋分按钮，点击后会将当前评分赋值给其他人员",
+            "bindKey": "showBatchAssignment",
+            "default": false,
+            "dictionary": [
+                {
+                    "label": "是",
+                    "value": true
+                },
+                {
+                    "label": "否",
+                    "value": false
+                }
+            ]
+          },
+          {
             "type": "input",
             "layoutType": "inline",
             "text": "标题",
@@ -362,6 +381,14 @@
             "layoutType": "block",
             "text": "点击提交动作",
             "bindKey": "clickSubmitFunction",
+            "desc": "点击的时候会调用设置的自定义函数，接收参数为格式为{...自定义的}",
+            "multiple": false
+          },
+          {
+            "type": "actionSelect",
+            "layoutType": "block",
+            "text": "批量赋分动作",
+            "bindKey": "clickBatchAssignmentFunction",
             "desc": "点击的时候会调用设置的自定义函数，接收参数为格式为{...自定义的}",
             "multiple": false
           }
